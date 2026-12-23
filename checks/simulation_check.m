@@ -18,7 +18,7 @@ while ~found
         for l = 1:p, i = 1+(l-1)*n+find(rates);  b(i,slow) = 3*b(i,slow); end
         B(:,2) = b(:);
         if max_root(B(:,1),M)<0.99 && max_root(B(:,2),M)<0.99 && ...
-           all(restriction_gaps(M,restriction_rows(M,B),L,Q)>0,'all'), found = true;  break, end
+           all(restriction_gaps(M,restriction_rows(M,B),L,Q)>M.R.floor(:,[t t]),'all'), found = true;  break, end
     end
 end
 % The intercept keeps the mean of the data before the break

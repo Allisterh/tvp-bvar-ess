@@ -21,31 +21,33 @@ date = repmat(1:T,1,particles);
 for round = 1:rounds
     G = s.G(:,:,date);  L = s.L(:,:,date);
     X = randn(M.n,M.R.s,T*particles);  X(:,:,1:T) = s.X;    % the current one is also a particle
-    v = restriction_gaps(M, G, L, rotation(M,X));
+    v = imposed(M, restriction_gaps(M, G, L, rotation(M,X)), date);
     for stage = 1:stages
         if all(any(reshape(all(v>0,1),T,particles),2)), break, end
-        cut = cutoffs(reshape(v,nr,T,particles), share);
+        cut = cutoffs(reshape(v,nr,T,particles), share);  cut(M.R.off) = -inf;
         ok  = reshape(all(v > cut(:,date),1),T,particles);  pick = zeros(T,particles);
         for t = 1:T, j = find(ok(t,:));  pick(t,:) = j(randi(numel(j),1,particles)); end
         X = X(:,:,(pick(:)'-1)*T + date);
         for i = 1:mutations, X = draw_rotations(M, X, G, L, cut(:,date)); end
-        v = restriction_gaps(M, G, L, rotation(M,X));
+        v = imposed(M, restriction_gaps(M, G, L, rotation(M,X)), date);
     end
     loss = reshape(1e6*sum(v<=0,1) + min(sum(max(-v,0),1),1e5),T,particles);   % best particle
     [~,j] = min(loss,[],2);  j = (j'-1)*T + (1:T);
     s.X = X(:,:,j);  s.Q = rotation(M,s.X);  v = v(:,j);
     if all(v>0,'all'), break, end
-    s.cut = relaxed(v);
+    s.cut = relaxed(v);  s.cut(M.R.off) = -inf;
     for i = 1:20
         s = gibbs_sweep(M, s, struct('block',6,'rotations',1));
-        s.cut = max(s.cut, relaxed(restriction_gaps(M,s.G,s.L,s.Q)));
+        s.cut = max(s.cut, relaxed(restriction_gaps(M,s.G,s.L,s.Q)));  s.cut(M.R.off) = -inf;
     end
 end
-s.cut = zeros(nr,T);
-info = struct('valid',all(restriction_gaps(M,s.G,s.L,s.Q)>0,'all'), 'rounds',round, 'seconds',toc);
+s.cut = M.R.floor;                                % 0, or -Inf where a restriction is not imposed
+info = struct('valid',all(restriction_gaps(M,s.G,s.L,s.Q)>M.R.floor,'all'), 'rounds',round, 'seconds',toc);
 end
 
 function c = relaxed(v), c = min(v,0);  c = c - 1e-9*(1+abs(c)); end
+
+function v = imposed(M, v, date), v(M.R.off(:,date)) = inf; end   % restrictions not imposed count as met
 
 function cut = cutoffs(v, share)
 % For each date, the tightest common quantile of v that keeps a share of the particles

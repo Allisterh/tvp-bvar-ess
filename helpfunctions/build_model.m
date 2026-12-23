@@ -44,5 +44,5 @@ M.nuz = 2;  M.Sz = opt.prior.k_z^2 * M.nuz * vz;
 
 M.covid = opt.covid.on;
 M.covid_start = find(M.dates >= opt.covid.start, 1);
-M.R = compile_restrictions(R, M.names, n);
+M.R = compile_restrictions(R, M.names, n, M.dates);
 end

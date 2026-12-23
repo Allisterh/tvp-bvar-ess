@@ -40,11 +40,11 @@ assert(~any(isnan(data),'all'), 'Missing data: change the sample or the variable
 model.lags             = 2;
 model.covid.on         = true;                    % Lenza and Primiceri (2022) correction: true / false
 model.covid.start      = datetime(2020,3,1);
-model.prior.tightness  = 0.2;                     % Minnesota prior of B_1
+model.prior.tightness  = 0.1;                  % Minnesota prior of B_1
 model.prior.cross      = 0.5;                     % lags of other variables, relative to own lags
 model.prior.constant   = 1;
 model.prior.T0         = 40;                      % months of information in the prior of Sigma_1
-model.prior.k_B        = 0.015;                   % size of the time variation of B
+model.prior.k_B        = 0.03;                 % size of the time variation of B
 model.prior.k_z        = 0.1;
 M = build_model(data, dates, variables, restrictions(), model);
 

@@ -33,7 +33,7 @@ for i = first:o.draws
     end
 end
 C.seed = seed;  C.thin = o.thin;  C.seconds_per_draw = toc(clock)/(o.draws-first+1);  C.start = info;
-assert(all(restriction_gaps(M,s.G,s.L,s.Q)>0,'all'), 'Chain %d left the restrictions', seed);
+assert(all(restriction_gaps(M,s.G,s.L,s.Q)>M.R.floor,'all'), 'Chain %d left the restrictions', seed);
 save(file, '-struct', 'C', '-v7.3');
 if isfile(part), delete(part); end
 end
